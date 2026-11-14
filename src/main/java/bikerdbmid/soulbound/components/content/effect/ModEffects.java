@@ -54,6 +54,7 @@ public class ModEffects {
 
                     .withBuff(ModBuffs.RESISTANCE_1)
                     .withBuff(ModBuffs.NIGHT_VISION_1)
+                    .withBuff(ModBuffs.FROZEN_PUNCH)
 
                     .withDebuff(ModDebuffs.SLOWNESS_LOW_2)
                     .withDebuff(ModDebuffs.SLOWNESS_MEDIUM_3)
@@ -69,6 +70,12 @@ public class ModEffects {
     public static Effect GROWTH = register(
             new Effect("growth")
                     .withIdentifier(SoulBound.id("textures/effect/icon/growth"))
+
+                    .withBuff(ModBuffs.SATURATION_1)
+                    .withBuff(ModBuffs.PLENTIFUL_CROPS)
+
+                    .withDebuff(ModDebuffs.HUNGER_LOW_1)
+                    .withDebuff(ModDebuffs.HUNGER_MEDIUM_2)
     );
 
     public static Effect FIRE = register(

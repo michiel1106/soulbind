@@ -4,6 +4,7 @@ import bikerdbmid.soulbound.components.*;
 import bikerdbmid.soulbound.components.IComponents.*;
 import bikerdbmid.soulbound.components.content.debuffs.*;
 import bikerdbmid.soulbound.components.content.effect.*;
+import net.minecraft.nbt.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.*;
 import net.minecraft.util.*;
@@ -35,6 +36,24 @@ public class LogicUtils {
 
         return null;
 
+    }
+
+    public static boolean frozenPunchPower$ShouldInflictEffect(ServerPlayer attacker) {
+        if (!attacker.getMainHandItem().isEmpty()) return false;
+        ISoulDataComponent iSoulDataComponent = ModComponents.SOULDATA.get(attacker);
+        if (!iSoulDataComponent.getEffect().equals(ModEffects.FROZEN)) return false;
+
+        CompoundTag frozenPunch = iSoulDataComponent.getValue().buffs.get("frozen_punch");
+
+        int freezingPunch = frozenPunch.getIntOr("freezingPunch", 1);
+
+        if (freezingPunch <= 0) {
+            frozenPunch.putInt("freezingPunch", 600);
+            return true;
+        }
+
+
+        return false;
     }
 
 }

@@ -21,6 +21,7 @@ public class ModBuffs {
     public static Buff DOLPHINS_GRACE_1 = register(new EffectBuff("dolphins_grace_1", MobEffects.DOLPHINS_GRACE, 20, 0));
     public static Buff HASTE_1 = register(new EffectBuff("haste_1", MobEffects.HASTE, 20, 0));
     public static Buff ABSORPTION_2_HEARTS = register(new Absorption_Two_Hearts("absorption_2_hearts"));
+    public static Buff FROZEN_PUNCH = register(new FrozenPunch("frozen_punch"));
 
     public static Buff PLENTIFUL_CROPS = register(new Buff("plentiful_crops"));
     public static Buff CLEAR_WEATHER_3x3_CHUNKS = register(new Buff("clear_weather_3x3_chunks"));

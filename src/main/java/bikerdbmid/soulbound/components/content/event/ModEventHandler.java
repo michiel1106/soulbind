@@ -34,12 +34,21 @@ public class ModEventHandler {
                 if (mobEffectInstance != null) {
                     victim1.addEffect(mobEffectInstance);
                 }
+
+
+                boolean frozenPunchPower$ShouldInflictEffect = LogicUtils.frozenPunchPower$ShouldInflictEffect(attacker);
+
+                if (frozenPunchPower$ShouldInflictEffect) {
+                    if (victim.getRandom().nextFloat() <= 0.075f) {
+                        victim1.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 200, true, false));
+                    }
+                }
+
+
             }
         }
 
-        if (victim instanceof ServerPlayer serverPlayer) {
 
-        }
 
     }
 
