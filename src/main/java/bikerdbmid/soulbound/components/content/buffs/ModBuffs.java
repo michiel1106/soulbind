@@ -29,7 +29,7 @@ public class ModBuffs {
     public static Buff PROJECTILES_CANT_HIT = register(new Buff("projectiles_cant_hit"));
     public static Buff MOBS_CLOSER_FOR_AGRESSION = register(new Buff("mobs_closer_for_agression"));
     public static Buff ONE_POINT_FIVE_MOB_DROPS = register(new Buff("one_point_five_mob_drops"));
-
+    public static Buff CROP_GROWTH = register(new Buff("crop_growth"));
 
 
 

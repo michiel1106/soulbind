@@ -73,6 +73,7 @@ public class ModEffects {
 
                     .withBuff(ModBuffs.SATURATION_1)
                     .withBuff(ModBuffs.PLENTIFUL_CROPS)
+                    .withBuff(ModBuffs.CROP_GROWTH)
 
                     .withDebuff(ModDebuffs.HUNGER_LOW_1)
                     .withDebuff(ModDebuffs.HUNGER_MEDIUM_2)
@@ -81,7 +82,7 @@ public class ModEffects {
                     .withDebuff(ModDebuffs.BECOME_TALLER_MEDIUM)
                     .withDebuff(ModDebuffs.BECOME_TALLER_HIGH)
 
-                    .withPower(ModPowers.CROP_GROWTH)
+                    .withPower(ModPowers.MANGROVE_SHIELD)
     );
 
     public static Effect FIRE = register(

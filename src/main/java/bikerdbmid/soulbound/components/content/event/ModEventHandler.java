@@ -4,6 +4,7 @@ import bikerdbmid.soulbound.api.content.*;
 import bikerdbmid.soulbound.components.*;
 import bikerdbmid.soulbound.components.Components.*;
 import bikerdbmid.soulbound.components.IComponents.*;
+import bikerdbmid.soulbound.components.content.buffs.*;
 import bikerdbmid.soulbound.components.content.debuffs.*;
 import bikerdbmid.soulbound.components.content.effect.*;
 import bikerdbmid.soulbound.components.content.effect.custom.*;
@@ -11,6 +12,7 @@ import bikerdbmid.soulbound.components.content.powers.*;
 import bikerdbmid.soulbound.util.*;
 import net.fabricmc.fabric.api.entity.event.v1.*;
 import net.fabricmc.fabric.api.event.player.*;
+import net.minecraft.core.*;
 import net.minecraft.core.component.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.*;
@@ -20,8 +22,10 @@ import net.minecraft.world.damagesource.*;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.*;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.phys.*;
 
@@ -31,7 +35,7 @@ public class ModEventHandler {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(ModEventHandler::allowDamage);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ModEventHandler::afterDamage);
         UseBlockCallback.EVENT.register(ModEventHandler::useBlockCallback);
-
+        PlayerBlockBreakEvents.AFTER.register(ModEventHandler::afterBlockBreak);
     }
 
     private static InteractionResult useBlockCallback(Player player, Level level, InteractionHand interactionHand, BlockHitResult blockHitResult) {
@@ -39,7 +43,7 @@ public class ModEventHandler {
 
         if (!player.isCrouching()) return InteractionResult.PASS;
         ISoulDataComponent iSoulDataComponent = ModComponents.SOULDATA.get(player);
-        if (iSoulDataComponent.hasPower(ModPowers.CROP_GROWTH)) {
+        if (iSoulDataComponent.isBuffActive(ModBuffs.CROP_GROWTH)) {
             BlockState blockState = level.getBlockState(blockHitResult.getBlockPos());
             if (blockState.getBlock() instanceof BonemealableBlock block && level instanceof ServerLevel serverLevel) {
                 block.performBonemeal(serverLevel, player.getRandom(), blockHitResult.getBlockPos(), level.getBlockState(blockHitResult.getBlockPos()));
@@ -51,6 +55,26 @@ public class ModEventHandler {
         }
 
         return InteractionResult.PASS;
+    }
+
+
+    private static void afterBlockBreak(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (player.isCreative()) return;
+
+        Block block = state.getBlock();
+
+        boolean isMatureCrop =
+                (block instanceof CropBlock crop && crop.isMaxAge(state))
+                        || (block instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) >= NetherWartBlock.MAX_AGE);
+        if (!isMatureCrop) return;
+
+        ISoulDataComponent soul = ModComponents.SOULDATA.get(player);
+        if (!soul.isBuffActive(ModBuffs.PLENTIFUL_CROPS)) return;
+
+        for (ItemStack drop : Block.getDrops(state, serverLevel, pos, blockEntity, player, player.getMainHandItem())) {
+            Block.popResource(serverLevel, pos, drop);
+        }
     }
 
     private static void afterDamage(LivingEntity victim, DamageSource damageSource, float baseDamageTaken, float damageTaken, boolean blocked) {

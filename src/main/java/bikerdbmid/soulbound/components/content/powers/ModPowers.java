@@ -14,8 +14,8 @@ public class ModPowers {
 
     public static Power ICE_ARMOR = register(new IceArmorPower(EDistType.HIGH, "ice_armor", 40));
     public static Power DASH = register(new DashPower("dash", 2400));
-    public static Power CROP_GROWTH = register(new Power("crop_growth") {});
     public static Power FROSTWALKER = register(new FrostWalkerPower("frostwalker"));
+    public static Power MANGROVE_SHIELD = register(new MangroveShieldPower("mangrove_shield", 600));
 
     public static void init() {}
 
