@@ -2,6 +2,8 @@ package bikerdbmid.soulbound.components.content.powers;
 
 import bikerdbmid.soulbound.api.content.EDistType;
 import bikerdbmid.soulbound.components.content.powers.custom.*;
+import net.minecraft.nbt.*;
+import net.minecraft.world.entity.player.*;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -12,6 +14,7 @@ public class ModPowers {
 
     public static Power ICE_ARMOR = register(new IceArmorPower(EDistType.HIGH, "ice_armor", 40));
     public static Power DASH = register(new DashPower("dash", 2400));
+    public static Power CROP_GROWTH = register(new Power("crop_growth") {});
     public static Power FROSTWALKER = register(new FrostWalkerPower("frostwalker"));
 
     public static void init() {}

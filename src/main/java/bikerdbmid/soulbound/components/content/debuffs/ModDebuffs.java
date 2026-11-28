@@ -37,8 +37,8 @@ public class ModDebuffs {
     public static DeBuff REGEN_ON_SWORD_HIT_HIGH = register(new DeBuff(EDistType.HIGH, "regen_on_sword_hit_high"));
 
     public static DeBuff BECOME_TALLER_LOW = register(new BecomeTallerDebuff(EDistType.LOW, "become_taller_low", 1.2f));
-    public static DeBuff BECOME_TALLER_MEDIUM = register(new BecomeTallerDebuff(EDistType.LOW, "become_taller_medium", 1.4f));
-    public static DeBuff BECOME_TALLER_HIGH = register(new BecomeTallerDebuff(EDistType.LOW, "become_taller_high", 1.6f));
+    public static DeBuff BECOME_TALLER_MEDIUM = register(new BecomeTallerDebuff(EDistType.MEDIUM, "become_taller_medium", 1.4f));
+    public static DeBuff BECOME_TALLER_HIGH = register(new BecomeTallerDebuff(EDistType.HIGH, "become_taller_high", 1.6f));
 
 
 

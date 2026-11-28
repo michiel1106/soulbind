@@ -31,6 +31,9 @@ import java.util.concurrent.atomic.*;
 public class SoulDataComponent implements ISoulDataComponent, AutoSyncedComponent, CommonTickingComponent {
     private final SoulData soulData = new SoulData();
     private final Player player;
+    private final Set<String> appliedBuffs = new HashSet<>();
+    private final Set<String> appliedDebuffs = new HashSet<>();
+
 
     public SoulDataComponent(Player player) {
         this.player = player;
@@ -43,12 +46,10 @@ public class SoulDataComponent implements ISoulDataComponent, AutoSyncedComponen
 
     @Override
     public void addBuff(String id) {
-        if (soulData.buffs.containsKey(id)) return; // already active
-        Buff buff = ModBuffs.getBuff(id);
-        if (buff == null) return; // unknown id, ignore
-        CompoundTag data = new CompoundTag();
-        buff.onApply(player, data);
-        soulData.buffs.put(id, data);
+        if (soulData.buffs.containsKey(id)) return;
+        if (ModBuffs.getBuff(id) == null) return;
+        soulData.buffs.put(id, new CompoundTag());
+        reconcile(getActiveDebuffLevel(player)); // applies immediately if in range
         sync();
     }
 
@@ -56,19 +57,20 @@ public class SoulDataComponent implements ISoulDataComponent, AutoSyncedComponen
     public void removeBuff(String id) {
         CompoundTag data = soulData.buffs.remove(id);
         if (data == null) return;
-        Buff buff = ModBuffs.getBuff(id);
-        if (buff != null) buff.onRemove(player, data);
+        // only call onRemove if it was actually applied (i.e. in range)
+        if (appliedBuffs.remove(id)) {
+            Buff buff = ModBuffs.getBuff(id);
+            if (buff != null) buff.onRemove(player, data);
+        }
         sync();
     }
 
     @Override
     public void addDebuff(String id) {
         if (soulData.debuffs.containsKey(id)) return;
-        DeBuff debuff = ModDebuffs.getDeBuff(id);
-        if (debuff == null) return;
-        CompoundTag data = new CompoundTag();
-        debuff.onApply(player, data);
-        soulData.debuffs.put(id, data);
+        if (ModDebuffs.getDeBuff(id) == null) return;
+        soulData.debuffs.put(id, new CompoundTag());
+        reconcile(getActiveDebuffLevel(player));
         sync();
     }
 
@@ -76,9 +78,40 @@ public class SoulDataComponent implements ISoulDataComponent, AutoSyncedComponen
     public void removeDebuff(String id) {
         CompoundTag data = soulData.debuffs.remove(id);
         if (data == null) return;
-        DeBuff debuff = ModDebuffs.getDeBuff(id);
-        if (debuff != null) debuff.onRemove(player, data);
+        if (appliedDebuffs.remove(id)) {
+            DeBuff debuff = ModDebuffs.getDeBuff(id);
+            if (debuff != null) debuff.onRemove(player, data);
+        }
         sync();
+    }
+
+    private void reconcile(Optional<EDistType> level) {
+        if (player.level().isClientSide()) return;
+        boolean changed = false;
+        boolean buffsAllowed = level.isEmpty();
+
+        for (Map.Entry<String, CompoundTag> e : soulData.buffs.entrySet()) {
+            Buff buff = ModBuffs.getBuff(e.getKey());
+            if (buff == null) continue;
+            if (buffsAllowed) {
+                if (appliedBuffs.add(e.getKey())) { buff.onApply(player, e.getValue()); changed = true; }
+            } else if (appliedBuffs.remove(e.getKey())) {
+                buff.onRemove(player, e.getValue()); changed = true;
+            }
+        }
+
+        for (Map.Entry<String, CompoundTag> e : soulData.debuffs.entrySet()) {
+            DeBuff debuff = ModDebuffs.getDeBuff(e.getKey());
+            if (debuff == null) continue;
+            boolean shouldBeActive = level.isPresent() && debuff.distType == level.get();
+            if (shouldBeActive) {
+                if (appliedDebuffs.add(e.getKey())) { debuff.onApply(player, e.getValue()); changed = true; }
+            } else if (appliedDebuffs.remove(e.getKey())) {
+                debuff.onRemove(player, e.getValue()); changed = true;
+            }
+        }
+
+        if (changed) sync();
     }
 
 
@@ -183,6 +216,21 @@ public class SoulDataComponent implements ISoulDataComponent, AutoSyncedComponen
     }
 
     @Override
+    public boolean hasPower(Power power) {
+        String currentPowerID = getValue().power;
+
+        Power currentPower = ModPowers.getPower(currentPowerID);
+
+        if (currentPower != null) {
+            if (currentPower.id.equals(power.id)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
     public Effect getEffect() {
         return ModEffects.getEffect(soulData.effect);
     }
@@ -192,6 +240,7 @@ public class SoulDataComponent implements ISoulDataComponent, AutoSyncedComponen
         if (player.level().isClientSide()) return; // gameplay logic is server-authoritative
 
         Optional<EDistType> activeDebuffLevel = getActiveDebuffLevel(player);
+        reconcile(activeDebuffLevel);
         boolean buffsAndPowerAllowed = activeDebuffLevel.isEmpty();
 
         for (Map.Entry<String, CompoundTag> e : soulData.buffs.entrySet()) {

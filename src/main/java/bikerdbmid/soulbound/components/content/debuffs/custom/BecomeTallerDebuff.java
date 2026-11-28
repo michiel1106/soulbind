@@ -19,7 +19,7 @@ public class BecomeTallerDebuff extends DeBuff {
         super.tick(player, data);
 
         if (player.tickCount % 20 == 0) {
-            if (player.getRandom().nextFloat() <= 0.05) {
+            if (player.getRandom().nextFloat() <= 0.005) {
                 player.hurt(player.damageSources().generic(), 1.0f);
             }
         }

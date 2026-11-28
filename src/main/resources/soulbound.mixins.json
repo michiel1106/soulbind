@@ -4,6 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ExampleMixin",
+    "crops.CactusMixin",
+    "crops.ChorusFlowerBlockMixin",
+    "crops.NetherWartMixin",
+    "crops.SugarCaneMixin",
     "debuff.LivingEntityMixin"
   ],
   "injectors": {

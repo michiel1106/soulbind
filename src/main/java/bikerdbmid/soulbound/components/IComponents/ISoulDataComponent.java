@@ -3,6 +3,7 @@ package bikerdbmid.soulbound.components.IComponents;
 import bikerdbmid.soulbound.components.content.buffs.custom.*;
 import bikerdbmid.soulbound.components.content.debuffs.custom.*;
 import bikerdbmid.soulbound.components.content.effect.custom.*;
+import bikerdbmid.soulbound.components.content.powers.custom.*;
 import bikerdbmid.soulbound.components.content.tickeffects.custom.*;
 import net.minecraft.nbt.*;
 import org.jspecify.annotations.*;
@@ -23,6 +24,7 @@ public interface ISoulDataComponent extends Component {
     boolean activatePower();
     void setEffect(@Nullable String id);
     boolean isDebuffActive(DeBuff deBuff);
+    boolean hasPower(Power power);
     Effect getEffect();
     boolean isBuffActive(Buff buff);
 

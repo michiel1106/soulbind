@@ -1,27 +1,56 @@
 package bikerdbmid.soulbound.components.content.event;
 
+import bikerdbmid.soulbound.api.content.*;
 import bikerdbmid.soulbound.components.*;
 import bikerdbmid.soulbound.components.Components.*;
 import bikerdbmid.soulbound.components.IComponents.*;
 import bikerdbmid.soulbound.components.content.debuffs.*;
 import bikerdbmid.soulbound.components.content.effect.*;
 import bikerdbmid.soulbound.components.content.effect.custom.*;
+import bikerdbmid.soulbound.components.content.powers.*;
 import bikerdbmid.soulbound.util.*;
 import net.fabricmc.fabric.api.entity.event.v1.*;
+import net.fabricmc.fabric.api.event.player.*;
 import net.minecraft.core.component.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.*;
 import net.minecraft.util.*;
+import net.minecraft.world.*;
 import net.minecraft.world.damagesource.*;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.phys.*;
 
 public class ModEventHandler {
     public static void init() {
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(ModEventHandler::allowDamage);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ModEventHandler::afterDamage);
+        UseBlockCallback.EVENT.register(ModEventHandler::useBlockCallback);
 
+    }
+
+    private static InteractionResult useBlockCallback(Player player, Level level, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        if (level.isClientSide()) return InteractionResult.PASS;
+
+        if (!player.isCrouching()) return InteractionResult.PASS;
+        ISoulDataComponent iSoulDataComponent = ModComponents.SOULDATA.get(player);
+        if (iSoulDataComponent.hasPower(ModPowers.CROP_GROWTH)) {
+            BlockState blockState = level.getBlockState(blockHitResult.getBlockPos());
+            if (blockState.getBlock() instanceof BonemealableBlock block && level instanceof ServerLevel serverLevel) {
+                block.performBonemeal(serverLevel, player.getRandom(), blockHitResult.getBlockPos(), level.getBlockState(blockHitResult.getBlockPos()));
+                return InteractionResult.SUCCESS_SERVER;
+            } else if (blockState.getBlock() instanceof SpecialBonemealable bonemealable && level instanceof ServerLevel serverLevel) {
+                bonemealable.soulbound$performBonemeal(serverLevel, player.getRandom(), blockHitResult.getBlockPos(), level.getBlockState(blockHitResult.getBlockPos()));
+                return InteractionResult.SUCCESS_SERVER;
+            }
+        }
+
+        return InteractionResult.PASS;
     }
 
     private static void afterDamage(LivingEntity victim, DamageSource damageSource, float baseDamageTaken, float damageTaken, boolean blocked) {
