@@ -43,5 +43,7 @@ public class SoulBoundClient implements ClientModInitializer {
 			}
 		});
 
+		ClientWeatherZones.init();
+
 	}
 }

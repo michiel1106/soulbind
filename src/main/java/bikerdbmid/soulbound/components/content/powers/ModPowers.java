@@ -16,6 +16,8 @@ public class ModPowers {
     public static Power DASH = register(new DashPower("dash", 2400));
     public static Power FROSTWALKER = register(new FrostWalkerPower("frostwalker"));
     public static Power MANGROVE_SHIELD = register(new MangroveShieldPower("mangrove_shield", 600));
+    public static Power COOK = register(new CookPower("cook", 12000));
+    public static Power THUNDER = register(new ThunderPower("thunder", 40));
 
     public static void init() {}
 

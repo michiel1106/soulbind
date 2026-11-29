@@ -56,7 +56,6 @@ public class MangroveShieldPower extends DelayPower {
             return;
         }
 
-        // fading phase: shieldTicks is 0 but blocks remain
         fadeShield(player, data, FADE_BLOCKS_PER_TICK);
     }
 

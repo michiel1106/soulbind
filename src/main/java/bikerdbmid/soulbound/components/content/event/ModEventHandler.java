@@ -9,11 +9,13 @@ import bikerdbmid.soulbound.components.content.debuffs.*;
 import bikerdbmid.soulbound.components.content.effect.*;
 import bikerdbmid.soulbound.components.content.effect.custom.*;
 import bikerdbmid.soulbound.components.content.powers.*;
+import bikerdbmid.soulbound.components.content.powers.custom.*;
 import bikerdbmid.soulbound.util.*;
 import net.fabricmc.fabric.api.entity.event.v1.*;
 import net.fabricmc.fabric.api.event.player.*;
 import net.minecraft.core.*;
 import net.minecraft.core.component.*;
+import net.minecraft.nbt.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.*;
 import net.minecraft.util.*;
@@ -36,6 +38,7 @@ public class ModEventHandler {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ModEventHandler::afterDamage);
         UseBlockCallback.EVENT.register(ModEventHandler::useBlockCallback);
         PlayerBlockBreakEvents.AFTER.register(ModEventHandler::afterBlockBreak);
+        UseItemCallback.EVENT.register(ModEventHandler::useItemCallback);
     }
 
     private static InteractionResult useBlockCallback(Player player, Level level, InteractionHand interactionHand, BlockHitResult blockHitResult) {
@@ -57,6 +60,35 @@ public class ModEventHandler {
         return InteractionResult.PASS;
     }
 
+
+    private static InteractionResult useItemCallback(Player player, Level level, InteractionHand hand) {
+        if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+
+        ISoulDataComponent soul = ModComponents.SOULDATA.get(player);
+        if (!soul.hasPower(ModPowers.THUNDER)) return InteractionResult.PASS;
+        if (SoulDataComponent.getActiveDebuffLevel(player).isPresent()) return InteractionResult.PASS; // out of range
+
+        CompoundTag data = soul.getValue().powerData;
+        Item required = ThunderPower.getRequiredItem(data, player.getRandom());
+        if (!player.getItemInHand(hand).is(required)) return InteractionResult.PASS;
+
+        long now = level.getGameTime();
+        if (now - data.getLongOr("lastSmite", -100L) < 20) return InteractionResult.PASS; // 1s cooldown
+
+        HitResult hit = player.pick(50.0, 0.0f, false);
+        if (hit.getType() == HitResult.Type.MISS) return InteractionResult.PASS;
+
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);
+        if (bolt == null) return InteractionResult.PASS;
+        Vec3 p = hit.getLocation();
+        bolt.snapTo(p.x, p.y, p.z);
+        bolt.setCause(sp);
+        serverLevel.addFreshEntity(bolt);
+
+        data.putLong("lastSmite", now);
+        ThunderPower.registerUse(data, player.getRandom());
+        return InteractionResult.SUCCESS_SERVER;
+    }
 
     private static void afterBlockBreak(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
         if (!(level instanceof ServerLevel serverLevel)) return;

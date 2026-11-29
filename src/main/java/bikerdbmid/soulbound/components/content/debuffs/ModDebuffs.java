@@ -40,6 +40,13 @@ public class ModDebuffs {
     public static DeBuff BECOME_TALLER_MEDIUM = register(new BecomeTallerDebuff(EDistType.MEDIUM, "become_taller_medium", 1.4f));
     public static DeBuff BECOME_TALLER_HIGH = register(new BecomeTallerDebuff(EDistType.HIGH, "become_taller_high", 1.6f));
 
+    public static DeBuff RAINING_LOW = register(new DeBuff(EDistType.LOW, "raining_low"));
+    public static DeBuff RAINING_MEDIUM = register(new DeBuff(EDistType.MEDIUM, "raining_medium"));
+    public static DeBuff RAINING_HIGH = register(new DeBuff(EDistType.HIGH, "raining_high"));
+    public static DeBuff LIGHTNING_PRONE_LOW = register(new LightningProneDebuff(EDistType.LOW, "lightning_prone_low", 0.005f));
+    public static DeBuff LIGHTNING_PRONE_MEDIUM = register(new LightningProneDebuff(EDistType.MEDIUM, "lightning_prone_medium", 0.01f));
+    public static DeBuff LIGHTNING_PRONE_HIGH = register(new LightningProneDebuff(EDistType.HIGH, "lightning_prone_high", 0.02f));
+
 
 
 

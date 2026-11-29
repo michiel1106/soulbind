@@ -88,11 +88,32 @@ public class ModEffects {
     public static Effect FIRE = register(
             new Effect("fire")
                     .withIdentifier(SoulBound.id("textures/effect/icon/fire"))
+
+                    .withBuff(ModBuffs.FIRE_RESISTANCE_1)
+                    .withBuff(ModBuffs.LAVA_WALKER)
+
+                    .withDebuff(ModDebuffs.WITHER_1)
+                    .withDebuff(ModDebuffs.BLINDESS_1_MEDIUM)
+                    .withDebuff(ModDebuffs.BLINDESS_1_HIGH)
+
+                    .withPower(ModPowers.COOK)
     );
 
     public static Effect THUNDER = register(
             new Effect("thunder")
                     .withIdentifier(SoulBound.id("textures/effect/icon/thunder"))
+
+                    .withBuff(ModBuffs.CLEAR_WEATHER_3x3_CHUNKS)
+                    .withBuff(ModBuffs.MOBS_IGNORE_RAIN)
+
+                    .withDebuff(ModDebuffs.RAINING_LOW)
+                    .withDebuff(ModDebuffs.RAINING_MEDIUM)
+                    .withDebuff(ModDebuffs.RAINING_HIGH)
+                    .withDebuff(ModDebuffs.LIGHTNING_PRONE_LOW)
+                    .withDebuff(ModDebuffs.LIGHTNING_PRONE_MEDIUM)
+                    .withDebuff(ModDebuffs.LIGHTNING_PRONE_HIGH)
+
+                    .withPower(ModPowers.THUNDER)
     );
 
     public static Effect WATER = register(
